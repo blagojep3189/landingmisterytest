@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mistery Srbija — Kupi tajnu, otvori vrednost</title>
+  <meta name="description" content="Mistery Srbija — Mystery Box kutije sa garantovanom vrednošću većom od cene. Tri kutije: 5, 10 ili 20 artikala. Raspakuj svoju avanturu — dostava širom Srbije, plaćanje pouzećem." />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800;900&family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ink:   '#000000',
+            'ink-2': '#0a0908',
+            'ink-3': '#13110d',
+            gold:  { DEFAULT: '#7a6200', light: '#b8932a', bright: '#e3c04a', deep: '#5c4a00' },
+            kraft: { light: '#d6ac74', DEFAULT: '#bd8a55', dark: '#9a6638', tape: '#e2cfa3' },
+          },
+          fontFamily: {
+            display: ['"Playfair Display"', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          maxWidth: { '7xl': '80rem' },
+        }
+      }
+    }
+  </script>
+
+  <style>
+    html { scroll-behavior: smooth; }
+    body { background-color: #000; overflow-x: hidden; }
+    section { scroll-margin-top: 84px; }
+
+    /* ---------- Text effects ---------- */
+    .shimmer {
+      background: linear-gradient(90deg, #5c4a00, #b8932a, #e3c04a, #fff7df, #e3c04a, #b8932a, #5c4a00);
+      background-size: 250% auto;
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      animation: shimmer 6s linear infinite;
+    }
+    @keyframes shimmer { to { background-position: 250% center; } }
+    .gold-text {
+      background: linear-gradient(180deg, #e3c04a 0%, #b8932a 45%, #7a6200 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+
+    /* ---------- Glassmorphism ---------- */
+    .glass {
+      background: rgba(255,255,255,0.05);
+      -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+      border: 1px solid rgba(255,255,255,0.12);
+      box-shadow: 0 8px 40px -12px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.12);
+    }
+    .glass-gold {
+      background: linear-gradient(160deg, rgba(122,98,0,.16), rgba(255,255,255,.03));
+      -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+      border: 1px solid rgba(184,147,42,.28);
+      box-shadow: 0 16px 50px -16px rgba(122,98,0,.4), inset 0 1px 0 rgba(255,255,255,.1);
+    }
+
+    /* ---------- Buttons ---------- */
+    .btn-gold {
+      background: linear-gradient(180deg, #b8932a 0%, #7a6200 100%);
+      color: #fff; font-weight: 700;
+      box-shadow: 0 10px 30px -8px rgba(122,98,0,.65), inset 0 1px 0 rgba(255,255,255,.25);
+      transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
+    }
+    .btn-gold:hover { filter: brightness(1.12); box-shadow: 0 16px 44px -8px rgba(184,147,42,.8), inset 0 1px 0 rgba(255,255,255,.35); }
+    .btn-ghost {
+      border: 1px solid rgba(184,147,42,.45); color: #e3c04a; background: rgba(184,147,42,.04);
+      transition: background .2s ease, border-color .2s ease, color .2s ease;
+    }
+    .btn-ghost:hover { background: rgba(184,147,42,.14); border-color: rgba(227,192,74,.7); color: #fff7df; }
+
+    /* ---------- Cards ---------- */
+    .card {
+      background: linear-gradient(160deg, rgba(25,21,13,.92), rgba(8,7,5,.92));
+      border: 1px solid rgba(184,147,42,.14);
+      transition: border-color .25s ease, box-shadow .25s ease;
+    }
+    .card:hover { border-color: rgba(184,147,42,.5); box-shadow: 0 24px 60px -24px rgba(122,98,0,.45); }
+    .hairline { border-top: 1px solid rgba(184,147,42,.12); }
+
+    /* ---------- Background glows ---------- */
+    .aurora { position: absolute; inset: -25%; pointer-events: none; z-index: 0; }
+    .aurora::before, .aurora::after { content: ""; position: absolute; border-radius: 50%; filter: blur(80px); }
+    .aurora::before {
+      width: 52vw; height: 52vw; left: -6%; top: -12%;
+      background: radial-gradient(circle, rgba(122,98,0,.5), transparent 62%);
+      animation: drift1 18s ease-in-out infinite alternate;
+    }
+    .aurora::after {
+      width: 46vw; height: 46vw; right: -6%; bottom: -16%;
+      background: radial-gradient(circle, rgba(184,147,42,.32), transparent 62%);
+      animation: drift2 22s ease-in-out infinite alternate;
+    }
+    @keyframes drift1 { to { transform: translate(8%, 10%) scale(1.18); } }
+    @keyframes drift2 { to { transform: translate(-8%, -8%) scale(1.12); } }
+    .grid-fade {
+      position: absolute; inset: 0; pointer-events: none; opacity: .3; z-index: 0;
+      background-image:
+        linear-gradient(rgba(184,147,42,.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(184,147,42,.06) 1px, transparent 1px);
+      background-size: 46px 46px;
+      -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 30%, transparent 75%);
+              mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 30%, transparent 75%);
+    }
+
+    /* ---------- Hero particles ---------- */
+    #particles { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }
+    .particle {
+      position: absolute; bottom: -40px; color: rgba(227,192,74,.55);
+      font-family: "Playfair Display", serif; font-weight: 700;
+      text-shadow: 0 0 12px rgba(184,147,42,.6); animation: rise linear infinite;
+    }
+    @keyframes rise {
+      0% { transform: translateY(0) rotate(0); opacity: 0; }
+      10% { opacity: .75; } 90% { opacity: .55; }
+      100% { transform: translateY(-115vh) rotate(220deg); opacity: 0; }
+    }
+
+    /* ---------- 3D rotating kraft box ---------- */
+    .scene { perspective: 1100px; }
+    .box-float { animation: float 6.5s ease-in-out infinite; }
+    @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-18px); } }
+    .box3d {
+      position: relative; width: 230px; height: 230px; margin: 0 auto;
+      transform-style: preserve-3d; animation: spin3d 22s linear infinite;
+    }
+    @keyframes spin3d {
+      from { transform: rotateX(-16deg) rotateY(0deg); }
+      to   { transform: rotateX(-16deg) rotateY(360deg); }
+    }
+    .face {
+      position: absolute; width: 230px; height: 230px;
+      background-image: repeating-linear-gradient(90deg, rgba(0,0,0,.05) 0 1px, transparent 1px 7px);
+      border: 1px solid rgba(60,40,15,.5);
+      box-shadow: inset 0 0 60px rgba(60,38,10,.35);
+    }
+    .face.front, .face.back { background-color: #c79a63; }
+    .face.left, .face.right { background-color: #a7733f; }
+    .face.top { background-color: #d9b57e; }
+    .face.bottom { background-color: #855326; }
+    .front  { transform: rotateY(0deg)   translateZ(115px); }
+    .back   { transform: rotateY(180deg) translateZ(115px); }
+    .right  { transform: rotateY(90deg)  translateZ(115px); }
+    .left   { transform: rotateY(-90deg) translateZ(115px); }
+    .top    { transform: rotateX(90deg)  translateZ(115px); }
+    .bottom { transform: rotateX(-90deg) translateZ(115px); }
+    .front, .back { display: grid; place-items: center; }
+    .sticker { width: 158px; height: 158px; filter: drop-shadow(0 6px 14px rgba(0,0,0,.45)); }
+    /* packing tape on top */
+    .tape-v { position: absolute; top: 0; bottom: 0; left: 50%; width: 46px; transform: translateX(-50%);
+      background: rgba(226,207,163,.55); box-shadow: 0 0 0 1px rgba(120,90,40,.25) inset; }
+    .tape-h { position: absolute; left: 0; right: 0; top: 50%; height: 30px; transform: translateY(-50%);
+      background: rgba(226,207,163,.4); }
+    .box-glow { position: absolute; inset: -18%; z-index: -1;
+      background: radial-gradient(circle at 50% 55%, rgba(122,98,0,.55), transparent 62%);
+      filter: blur(26px); animation: glowPulse 5s ease-in-out infinite; }
+    @keyframes glowPulse { 0%,100% { opacity: .55; } 50% { opacity: 1; } }
+    .box-shadow { position: absolute; left: 50%; bottom: -34px; width: 220px; height: 30px;
+      transform: translateX(-50%); background: radial-gradient(ellipse, rgba(0,0,0,.6), transparent 70%);
+      filter: blur(8px); }
+
+    /* ---------- Reveal + 3D scroll ---------- */
+    .reveal { opacity: 0; transform: translateY(30px); transition: opacity .7s ease, transform .7s ease; }
+    .reveal.in { opacity: 1; transform: none; }
+    .stage3d { perspective: 1200px; }
+    .r3d { transform-style: preserve-3d; will-change: transform, opacity; }
+
+    /* ---------- FAQ ---------- */
+    .faq-a { max-height: 0; overflow: hidden; transition: max-height .35s ease; }
+
+    /* ---------- Reduced motion ---------- */
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+      .r3d { transform: none !important; }
+      .aurora::before, .aurora::after, .box-float, .box3d, .box-glow, .particle, .shimmer { animation: none !important; }
+    }
+  </style>
+</head>
+
+<body class="bg-ink text-stone-200 font-sans antialiased selection:bg-gold/40">
+
+  <!-- ============ LOGO (SVG symbol, reused everywhere) ============ -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="logoFull" viewBox="0 0 200 200">
+      <defs>
+        <path id="arcTop" d="M 18,100 A 82,82 0 0 1 182,100" fill="none"/>
+        <path id="arcBot" d="M 18,100 A 82,82 0 0 0 182,100" fill="none"/>
+      </defs>
+      <circle cx="100" cy="100" r="99" fill="#ffffff"/>
+      <circle cx="100" cy="100" r="70" fill="#7a6200"/>
+      <circle cx="100" cy="100" r="70" fill="none" stroke="#000" stroke-width="2.5"/>
+      <text font-family="Inter, sans-serif" font-weight="800" font-size="17" fill="#101010" letter-spacing="1.5">
+        <textPath href="#arcTop" startOffset="50%" text-anchor="middle">MISTERY</textPath>
+      </text>
+      <text font-family="Inter, sans-serif" font-weight="800" font-size="17" fill="#101010" letter-spacing="3">
+        <textPath href="#arcBot" startOffset="50%" text-anchor="middle">SRBIJA</textPath>
+      </text>
+      <path d="M16,93 l10,7 -10,7 z" fill="#7a6200"/>
+      <path d="M184,93 l-10,7 10,7 z" fill="#7a6200"/>
+      <!-- detective silhouette -->
+      <g fill="#000000">
+        <path d="M68,86 C70,60 82,51 100,51 C118,51 130,60 132,86 Z"/>
+        <ellipse cx="100" cy="87" rx="47" ry="9"/>
+        <path d="M73,88 C73,106 84,119 100,119 C116,119 127,106 127,88 Z"/>
+        <path d="M59,151 C61,124 80,116 100,116 C120,116 139,124 141,151 L141,153 L59,153 Z"/>
+      </g>
+      <g fill="#ffffff">
+        <rect x="76" y="92" width="20" height="12" rx="5"/>
+        <rect x="104" y="92" width="20" height="12" rx="5"/>
+        <rect x="95" y="95" width="10" height="3"/>
+      </g>
+      <path d="M100,119 l-7,11 7,8 7,-8 z" fill="#7a6200"/>
+    </symbol>
+  </svg>
+
+  <!-- ============ NAV ============ -->
+  <header id="nav" class="fixed top-0 inset-x-0 z-50 transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8">
+      <div class="flex items-center justify-between h-[68px]">
+        <a href="#hero" class="flex items-center gap-3 cursor-pointer group">
+          <svg class="w-10 h-10 transition-transform duration-300 group-hover:rotate-6" aria-hidden="true"><use href="#logoFull"/></svg>
+          <span class="font-display font-bold tracking-wide text-[15px] sm:text-base text-white">MISTERY <span class="gold-text">SRBIJA</span></span>
+        </a>
+
+        <nav class="hidden md:flex items-center gap-8 text-sm text-stone-300">
+          <a href="#o-nama" class="hover:text-gold-bright transition-colors cursor-pointer">O nama</a>
+          <a href="#ponuda" class="hover:text-gold-bright transition-colors cursor-pointer">Ponuda</a>
+          <a href="#garancija" class="hover:text-gold-bright transition-colors cursor-pointer">Garancija</a>
+          <a href="#sadrzaj" class="hover:text-gold-bright transition-colors cursor-pointer">Sadržaj</a>
+          <a href="#faq" class="hover:text-gold-bright transition-colors cursor-pointer">Pitanja</a>
+        </nav>
+
+        <a href="#ponuda" class="hidden md:inline-flex btn-gold rounded-full px-5 py-2.5 text-sm cursor-pointer">Poruči odmah</a>
+
+        <button id="menuBtn" class="md:hidden grid place-items-center w-10 h-10 rounded-lg border border-gold/30 text-gold-bright cursor-pointer" aria-label="Otvori meni" aria-expanded="false">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="mobileMenu" class="md:hidden hidden border-t border-gold/10 bg-ink/95 backdrop-blur-xl">
+      <nav class="px-5 py-4 flex flex-col gap-1 text-stone-200">
+        <a href="#o-nama" class="py-2.5 hover:text-gold-bright transition-colors cursor-pointer">O nama</a>
+        <a href="#ponuda" class="py-2.5 hover:text-gold-bright transition-colors cursor-pointer">Ponuda</a>
+        <a href="#garancija" class="py-2.5 hover:text-gold-bright transition-colors cursor-pointer">Garancija</a>
+        <a href="#sadrzaj" class="py-2.5 hover:text-gold-bright transition-colors cursor-pointer">Sadržaj</a>
+        <a href="#faq" class="py-2.5 hover:text-gold-bright transition-colors cursor-pointer">Pitanja</a>
+        <a href="#ponuda" class="mt-2 btn-gold text-center rounded-full px-5 py-3 cursor-pointer">Poruči odmah</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============ 1. HERO ============ -->
+    <section id="hero" class="relative min-h-screen flex items-center overflow-hidden pt-28 pb-20">
+      <div class="aurora" data-parallax="-0.06"></div>
+      <div class="grid-fade"></div>
+      <div id="particles" aria-hidden="true"></div>
+
+      <div class="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 w-full">
+        <div class="grid lg:grid-cols-2 gap-12 lg:gap-8 items-center">
+          <!-- Copy in a glass panel -->
+          <div class="glass rounded-3xl p-8 sm:p-10 text-center lg:text-left">
+            <span class="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-gold/10 px-4 py-1.5 text-xs sm:text-sm text-gold-bright">
+              <span class="w-1.5 h-1.5 rounded-full bg-gold-bright animate-pulse"></span>
+              Raspakuj svoju avanturu
+            </span>
+
+            <h1 class="mt-6 font-display font-extrabold leading-[1.05] text-4xl sm:text-5xl lg:text-6xl text-white">
+              Zaviri u <span class="shimmer">nepoznato</span>
+            </h1>
+
+            <p class="mt-6 text-base sm:text-lg text-stone-300/90 max-w-xl mx-auto lg:mx-0 leading-relaxed">
+              Zaboravi na obične, predvidljive kupovine. Svaka <span class="text-gold-bright font-medium">Mistery Box</span>
+              kutija krije iznenađenje čija je vrednost <span class="text-gold-bright font-medium">uvek veća od cene</span>.
+            </p>
+
+            <div class="mt-8 flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center lg:justify-start">
+              <a href="#ponuda" class="btn-gold rounded-full px-7 py-3.5 text-base cursor-pointer">Izaberi svoj box</a>
+              <a href="#kako" class="btn-ghost rounded-full px-7 py-3.5 text-base cursor-pointer">Kako funkcioniše</a>
+            </div>
+
+            <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 justify-center lg:justify-start text-sm text-stone-400">
+              <span class="inline-flex items-center gap-2"><svg class="w-5 h-5 text-gold-bright" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg> Besplatna dostava</span>
+              <span class="inline-flex items-center gap-2"><svg class="w-5 h-5 text-gold-bright" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20" stroke-linecap="round"/></svg> Plaćanje pouzećem</span>
+              <span class="inline-flex items-center gap-2"><svg class="w-5 h-5 text-gold-bright" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 15.9 6.8 18l1-5.8L3.6 8.1l5.8-.8z"/></svg> Ocena 4.9/5</span>
+            </div>
+          </div>
+
+          <!-- 3D rotating kraft box -->
+          <div class="scene flex justify-center" data-parallax="0.05">
+            <div class="box-float relative">
+              <div class="box-glow"></div>
+              <div class="box3d">
+                <div class="face front"><svg class="sticker" aria-label="Mistery Srbija logo"><use href="#logoFull"/></svg></div>
+                <div class="face back"><svg class="sticker" aria-hidden="true"><use href="#logoFull"/></svg></div>
+                <div class="face right"></div>
+                <div class="face left"></div>
+                <div class="face top"><span class="tape-h"></span><span class="tape-v"></span></div>
+                <div class="face bottom"></div>
+              </div>
+              <div class="box-shadow"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <a href="#o-nama" class="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 text-stone-500 hover:text-gold-bright transition-colors cursor-pointer" aria-label="Skroluj nadole">
+        <svg class="w-6 h-6 animate-bounce" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </section>
+
+    <!-- ============ 2. O NAMA ============ -->
+    <section id="o-nama" class="relative py-24 sm:py-28 border-t border-gold/5 overflow-hidden">
+      <div class="aurora opacity-40" data-parallax="0.04"></div>
+      <div class="relative z-10 max-w-7xl mx-auto px-5 sm:px-8">
+        <div class="text-center max-w-3xl mx-auto reveal">
+          <p class="text-gold-bright text-sm font-semibold tracking-[0.2em] uppercase">Dobrodošli u Mistery Srbija</p>
+          <h2 class="mt-3 font-display font-bold text-3xl sm:text-4xl lg:text-5xl text-white">Da li se usuđuješ da<br class="hidden sm:block" /> zaviriš u <span class="gold-text">nepoznato</span>?</h2>
+          <p class="mt-6 text-stone-300/90 leading-relaxed text-lg">
+            Zaboravi na obične kupovine gde unapred znaš šta te čeka na pragu. Život je prekratak za dosadne pakete.
+            Vraćamo ti onaj osećaj dečje radosti kada otvaraš poklon — a nemaš pojma šta je unutra.
+          </p>
+        </div>
+
+        <div class="stage3d mt-14 grid md:grid-cols-3 gap-6">
+          <div class="r3d glass-gold rounded-2xl p-8">
+            <span class="grid place-items-center w-12 h-12 rounded-xl bg-gold/15 border border-gold/30 text-gold-bright"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3z"/></svg></span>
+            <h3 class="mt-5 font-display text-xl font-semibold text-white">Zagarantovan „Wow“ efekat</h3>
+            <p class="mt-3 text-stone-400 leading-relaxed">Svako otvaranje je novo iskustvo i nalet adrenalina. Nikad ne znaš šta te čeka.</p>
+          </div>
+          <div class="r3d glass-gold rounded-2xl p-8">
+            <span class="grid place-items-center w-12 h-12 rounded-xl bg-gold/15 border border-gold/30 text-gold-bright"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>
+            <h3 class="mt-5 font-display text-xl font-semibold text-white">Pametna investicija</h3>
+            <p class="mt-3 text-stone-400 leading-relaxed">Plaćaš misteriju, mi isporučujemo čistu vrednost koja premašuje tvoj novac.</p>
+          </div>
+          <div class="r3d glass-gold rounded-2xl p-8">
+            <span class="grid place-items-center w-12 h-12 rounded-xl bg-gold/15 border border-gold/30 text-gold-bright"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-8"/><path d="M2 7h20v5H2z"/><path d="M12 21V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg></span>
+            <h3 class="mt-5 font-display text-xl font-semibold text-white">Savršen poklon</h3>
+            <p class="mt-3 text-stone-400 leading-relaxed">Želiš da iznenadiš nekoga, a nemaš ideju šta da kupiš? Prepusti taj posao nama.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 3. PONUDA ============ -->
+    <section id="ponuda" class="relative py-24 sm:py-28 border-t border-gold/5">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8">
+        <div class="text-center max-w-2xl mx-auto reveal">
+          <p class="text-gold-bright text-sm font-semibold tracking-[0.2em] uppercase">Naša ponuda</p>
+          <h2 class="mt-3 font-display font-bold text-3xl sm:text-4xl lg:text-5xl text-white">Izaberi svoj Mistery Box</h2>
+          <p class="mt-4 text-stone-400">Što je veća kutija — to je veće iznenađenje i veća vrednost unutra.</p>
+        </div>
+
+        <div class="stage3d mt-14 grid lg:grid-cols-3 gap-6 lg:gap-7 items-stretch">
+          <!-- MINI -->
+          <div class="r3d card rounded-3xl p-8 flex flex-col">
+            <svg class="w-14 h-14" aria-hidden="true"><use href="#logoFull"/></svg>
+            <h3 class="mt-5 font-display text-2xl font-semibold text-white">Mini Box</h3>
+            <p class="mt-1 text-stone-400 text-sm">Savršen za prvo iznenađenje.</p>
+            <div class="mt-6 flex items-end gap-1"><span class="font-display text-5xl font-bold gold-text">29,99</span><span class="text-stone-400 mb-1.5">€</span></div>
+            <div class="mt-5 inline-flex items-center gap-2 self-start rounded-full bg-gold/10 border border-gold/30 px-4 py-1.5 text-sm text-gold-bright">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 7h-9M14 17H5" stroke-linecap="round"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg> 5 artikala
+            </div>
+            <ul class="mt-7 space-y-3 text-stone-300 text-sm flex-1">
+              <li class="flex gap-3"><svg class="w-5 h-5 text-gold-bright shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg> 5 pažljivo izabranih artikala</li>
+              <li class="flex gap-3"><svg class="w-5 h-5 text-gold-bright shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg> Vrednost veća od cene</li>
+              <li class="flex gap-3"><svg class="w-5 h-5 text-gold-bright shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg> Besplatna dostava</li>
+              <li class="flex gap-3"><svg class="w-5 h-5 text-gold-bright shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg> Plaćanje pouzećem</li>
+            </ul>
+            <a href="#order" class="mt-8 btn-ghost text-center rounded-full px-6 py-3.5 cursor-pointer">Poruči Mini Box</a>
+          </div>
+
+          <!-- PREMIUM -->
+          <div class="r3d relative rounded-3xl p-8 flex flex-col lg:-mt-4" style="background:linear-gradient(160deg, rgba(122,98,0,.22), rgba(8,7,5,.96)); border:1px solid rgba(184,147,42,.55); box-shadow:0 30px 80px -30px rgba(122,98,0,.5);">
+            <span class="absolute -top-3.5 left-1/2 -translate-x-1/2 btn-gold rounded-full px-4 py-1 text-xs font-bold tracking-wide whitespace-nowrap">★ NAJPOPULARNIJI</span>
+            <svg class="w-14 h-14" aria-hidden="true"><use href="#logoFull"/></svg>
+            <h3 class="mt-5 font-display text-2xl font-semibold text-white">Premium Box</h3>
+            <p class="mt-1 text-stone-400 text-sm">Najbolji odnos vrednosti i cene.</p>
+            <div class="mt-6 flex items-end gap-1"><span class="font-display text-5xl font-bold gold-text">49,99</span><span class="text-stone-400 mb-1.5">€</span></div>
+            <div class="mt-5 inline-flex items-center gap-2 self-start rounded-full bg-gold/20 border border-gold/40 px-4 py-1.5 text-sm text-gold-bright">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 7h-9M14 17H5" stroke-linecap="round"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg> 10 artikala
+            </div>
+            <ul class="mt-7 space-y-3 text-stone-200 text-sm flex-1">
+              <li class="flex gap-3"><svg class="w-5 h-5 text-gold-bright shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg> 10 pažljivo izabranih artikala</li>
+              <li class="flex gap-3"><svg class="w-5 h-5 text-gold-bright shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg> Veća šansa za premium artikle</li>
+              <li class="flex gap-3"><svg class="w-5 h-5 text-gold-bright shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg> Vrednost veća od cene</li>
+              <li class="flex gap-3"><svg class="w-5 h-5 text-gold-bright shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg> Besplatna dostava + prioritet</li>
+            </ul>
+            <a href="#order" class="mt-8 btn-gold text-center rounded-full px-6 py-3.5 cursor-pointer">Poruči Premium Box</a>
+          </div>
+
+          <!-- ULTIMATE -->
+          <div class="r3d card rounded-3xl p-8 flex flex-col">
+            <svg class="w-14 h-14" aria-hidden="true"><use href="#logoFull"/></svg>
+            <div class="mt-5 flex items-center justify-between">
+              <h3 class="font-display text-2xl font-semibold text-white">Ultimate Box</h3>
+              <span class="rounded-full bg-gold/10 border border-gold/30 px-3 py-1 text-xs text-gold-bright">Najveća vrednost</span>
+            </div>
+            <p class="mt-1 text-stone-400 text-sm">Za prave ljubitelje iznenađenja.</p>
+            <div class="mt-6 flex items-end gap-1"><span class="font-display text-5xl font-bold gold-text">99,99</span><span class="text-stone-400 mb-1.5">€</span></div>
+            <div class="mt-5 inline-flex items-center gap-2 self-start rounded-full bg-gold/10 border border-gold/30 px-4 py-1.5 text-sm text-gold-bright">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 7h-9M14 17H5" stroke-linecap="round"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg> 20 artikala
+            </div>
+            <ul class="mt-7 space-y-3 text-stone-300 text-sm flex-1">
+              <li class="flex gap-3"><svg class="w-5 h-5 text-gold-bright shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg> 20 pažljivo izabranih artikala</li>
+              <li class="flex gap-3"><svg class="w-5 h-5 text-gold-bright shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg> Najveća šansa za ekskluzivne artikle</li>
+              <li class="flex gap-3"><svg class="w-5 h-5 text-gold-bright shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg> Vrednost veća od cene</li>
+              <li class="flex gap-3"><svg class="w-5 h-5 text-gold-bright shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg> Besplatna dostava + poklon</li>
+            </ul>
+            <a href="#order" class="mt-8 btn-ghost text-center rounded-full px-6 py-3.5 cursor-pointer">Poruči Ultimate Box</a>
+          </div>
+        </div>
+        <p class="mt-8 text-center text-sm text-stone-500">Sve cene su sa uračunatim PDV-om. Plaćanje pouzećem prilikom dostave.</p>
+      </div>
+    </section>
+
+    <!-- ============ 4. GARANCIJA VREDNOSTI ============ -->
+    <section id="garancija" class="relative py-24 sm:py-28 border-t border-gold/5 overflow-hidden">
+      <div class="aurora opacity-60" data-parallax="0.05"></div>
+      <div class="relative z-10 max-w-5xl mx-auto px-5 sm:px-8">
+        <div class="glass-gold rounded-3xl p-10 sm:p-14 text-center reveal">
+          <p class="text-gold-bright text-sm font-semibold tracking-[0.2em] uppercase">Naša najveća tajna</p>
+          <h2 class="mt-4 font-display font-extrabold text-3xl sm:text-4xl lg:text-5xl text-white leading-tight">
+            Vrednost je <span class="shimmer">uvek veća</span><br class="hidden sm:block" /> od cene koju platiš
+          </h2>
+          <p class="mt-6 text-stone-300/90 leading-relaxed text-lg max-w-2xl mx-auto">
+            U svetu misterija, poverenje je sve. Zato imamo jedno neoborivo pravilo od kojeg nikada ne odstupamo —
+            ukupna vrednost predmeta u tvom Mistery Box-u uvek premašuje cenu. Kako nam to uspeva?
+            <span class="text-gold-bright">Neka to ostane naša mala misterija.</span>
+          </p>
+
+          <div class="stage3d mt-12 grid grid-cols-2 lg:grid-cols-4 gap-5">
+            <div class="r3d text-center"><div class="font-display text-4xl font-bold gold-text"><span data-count="10000" data-suffix="+">0</span></div><p class="mt-2 text-sm text-stone-400">isporučenih kutija</p></div>
+            <div class="r3d text-center"><div class="font-display text-4xl font-bold gold-text"><span data-count="4.9" data-decimals="1">0</span></div><p class="mt-2 text-sm text-stone-400">prosečna ocena</p></div>
+            <div class="r3d text-center"><div class="font-display text-4xl font-bold gold-text"><span data-count="98" data-suffix="%">0</span></div><p class="mt-2 text-sm text-stone-400">zadovoljnih kupaca</p></div>
+            <div class="r3d text-center"><div class="font-display text-4xl font-bold gold-text"><span data-count="24" data-suffix="h">0</span></div><p class="mt-2 text-sm text-stone-400">obrada porudžbine</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 5. ŠTA SE KRIJE UNUTRA ============ -->
+    <section id="sadrzaj" class="relative py-24 sm:py-28 border-t border-gold/5">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8">
+        <div class="text-center max-w-2xl mx-auto reveal">
+          <p class="text-gold-bright text-sm font-semibold tracking-[0.2em] uppercase">Sadržaj</p>
+          <h2 class="mt-3 font-display font-bold text-3xl sm:text-4xl lg:text-5xl text-white">Šta te čeka unutra?</h2>
+          <p class="mt-4 text-stone-400">Kod nas nema mesta za beskorisne sitnice. Svaki box je ručno sastavljen od pažljivo odabranih proizvoda iz različitih sfera života.</p>
+        </div>
+
+        <div class="stage3d mt-14 grid grid-cols-2 lg:grid-cols-5 gap-5">
+          <div class="r3d card rounded-2xl p-6 text-center">
+            <span class="mx-auto grid place-items-center w-12 h-12 rounded-xl bg-gold/10 border border-gold/30 text-gold-bright"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3z"/></svg></span>
+            <h3 class="mt-4 font-display text-base font-semibold text-white">Lepota i zdravlje</h3>
+            <p class="mt-2 text-xs text-stone-400">Nega, relaksacija i svakodnevni sjaj.</p>
+          </div>
+          <div class="r3d card rounded-2xl p-6 text-center">
+            <span class="mx-auto grid place-items-center w-12 h-12 rounded-xl bg-gold/10 border border-gold/30 text-gold-bright"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4M8 21v-4M16 21v-4"/></svg></span>
+            <h3 class="mt-4 font-display text-base font-semibold text-white">Igračke</h3>
+            <p class="mt-2 text-xs text-stone-400">Zabava bez granica za sve uzraste.</p>
+          </div>
+          <div class="r3d card rounded-2xl p-6 text-center">
+            <span class="mx-auto grid place-items-center w-12 h-12 rounded-xl bg-gold/10 border border-gold/30 text-gold-bright"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg></span>
+            <h3 class="mt-4 font-display text-base font-semibold text-white">Dom i bašta</h3>
+            <p class="mt-2 text-xs text-stone-400">Praktični i dekorativni predmeti.</p>
+          </div>
+          <div class="r3d card rounded-2xl p-6 text-center">
+            <span class="mx-auto grid place-items-center w-12 h-12 rounded-xl bg-gold/10 border border-gold/30 text-gold-bright"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg></span>
+            <h3 class="mt-4 font-display text-base font-semibold text-white">Inovativni gedžeti</h3>
+            <p class="mt-2 text-xs text-stone-400">Spravice za koje nisi znao da ti trebaju.</p>
+          </div>
+          <div class="r3d card rounded-2xl p-6 text-center">
+            <span class="mx-auto grid place-items-center w-12 h-12 rounded-xl bg-gold/10 border border-gold/30 text-gold-bright"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11h18M5 11V7a2 2 0 0 1 2-2h0M9 5V3M15 5V3M19 11v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-2"/></svg></span>
+            <h3 class="mt-4 font-display text-base font-semibold text-white">Kuhinja</h3>
+            <p class="mt-2 text-xs text-stone-400">Genijalni dodaci i pomagala.</p>
+          </div>
+        </div>
+        <p class="mt-8 text-center text-sm text-stone-500">Kombinacije su beskrajne — sadržaj svake kutije je naša strogo čuvana tajna.</p>
+      </div>
+    </section>
+
+    <!-- ============ 6. KAKO FUNKCIONIŠE ============ -->
+    <section id="kako" class="relative py-24 sm:py-28 border-t border-gold/5">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8">
+        <div class="text-center max-w-2xl mx-auto reveal">
+          <p class="text-gold-bright text-sm font-semibold tracking-[0.2em] uppercase">Jednostavno</p>
+          <h2 class="mt-3 font-display font-bold text-3xl sm:text-4xl lg:text-5xl text-white">Kako funkcioniše</h2>
+          <p class="mt-4 text-stone-400">Tri koraka do tvog iznenađenja.</p>
+        </div>
+        <div class="stage3d mt-14 grid md:grid-cols-3 gap-6">
+          <div class="r3d card rounded-2xl p-8">
+            <div class="flex items-center justify-between">
+              <span class="grid place-items-center w-12 h-12 rounded-xl bg-gold/10 border border-gold/30 text-gold-bright"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11.5 4.5 7 9 2.5"/><path d="M4.5 7H15a5 5 0 0 1 5 5v0a5 5 0 0 1-5 5H8"/></svg></span>
+              <span class="font-display text-5xl font-bold text-gold/20">01</span>
+            </div>
+            <h3 class="mt-6 font-display text-xl font-semibold text-white">Izaberi kutiju</h3>
+            <p class="mt-3 text-stone-400 leading-relaxed">Odaberi Mistery Box sa 5, 10 ili 20 artikala — onaj koji ti najviše odgovara.</p>
+          </div>
+          <div class="r3d card rounded-2xl p-8">
+            <div class="flex items-center justify-between">
+              <span class="grid place-items-center w-12 h-12 rounded-xl bg-gold/10 border border-gold/30 text-gold-bright"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg></span>
+              <span class="font-display text-5xl font-bold text-gold/20">02</span>
+            </div>
+            <h3 class="mt-6 font-display text-xl font-semibold text-white">Mi pakujemo tajnu</h3>
+            <p class="mt-3 text-stone-400 leading-relaxed">Naš tim ručno bira i pakuje artikle tako da vrednost premaši cenu kutije.</p>
+          </div>
+          <div class="r3d card rounded-2xl p-8">
+            <div class="flex items-center justify-between">
+              <span class="grid place-items-center w-12 h-12 rounded-xl bg-gold/10 border border-gold/30 text-gold-bright"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg></span>
+              <span class="font-display text-5xl font-bold text-gold/20">03</span>
+            </div>
+            <h3 class="mt-6 font-display text-xl font-semibold text-white">Raspakuj avanturu</h3>
+            <p class="mt-3 text-stone-400 leading-relaxed">Brza dostava širom Srbije, plaćanje pouzećem. Preseci traku i oduševi se.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 7. RECENZIJE ============ -->
+    <section id="recenzije" class="relative py-24 sm:py-28 border-t border-gold/5">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8">
+        <div class="text-center max-w-2xl mx-auto reveal">
+          <p class="text-gold-bright text-sm font-semibold tracking-[0.2em] uppercase">Utisci</p>
+          <h2 class="mt-3 font-display font-bold text-3xl sm:text-4xl lg:text-5xl text-white">Šta kažu naši kupci</h2>
+        </div>
+        <div class="stage3d mt-14 grid md:grid-cols-3 gap-6">
+          <figure class="r3d card rounded-2xl p-8">
+            <div class="flex gap-1 text-gold-bright" aria-label="Ocena 5 od 5">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 15.9 6.8 18l1-5.8L3.6 8.1l5.8-.8z"/></svg><svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 15.9 6.8 18l1-5.8L3.6 8.1l5.8-.8z"/></svg><svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 15.9 6.8 18l1-5.8L3.6 8.1l5.8-.8z"/></svg><svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 15.9 6.8 18l1-5.8L3.6 8.1l5.8-.8z"/></svg><svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 15.9 6.8 18l1-5.8L3.6 8.1l5.8-.8z"/></svg>
+            </div>
+            <blockquote class="mt-5 text-stone-300 leading-relaxed">„Naručio sam Premium Box i oduševljen sam — vrednost je daleko premašila cenu. Onaj osećaj dok presecaš traku je neprocenjiv!”</blockquote>
+            <figcaption class="mt-6 flex items-center gap-3"><span class="grid place-items-center w-10 h-10 rounded-full bg-gold/20 text-gold-bright font-semibold">MJ</span><span><span class="block text-white font-medium">Marko J.</span><span class="block text-xs text-stone-500">Beograd</span></span></figcaption>
+          </figure>
+          <figure class="r3d card rounded-2xl p-8">
+            <div class="flex gap-1 text-gold-bright" aria-label="Ocena 5 od 5">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 15.9 6.8 18l1-5.8L3.6 8.1l5.8-.8z"/></svg><svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 15.9 6.8 18l1-5.8L3.6 8.1l5.8-.8z"/></svg><svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 15.9 6.8 18l1-5.8L3.6 8.1l5.8-.8z"/></svg><svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 15.9 6.8 18l1-5.8L3.6 8.1l5.8-.8z"/></svg><svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 15.9 6.8 18l1-5.8L3.6 8.1l5.8-.8z"/></svg>
+            </div>
+            <blockquote class="mt-5 text-stone-300 leading-relaxed">„Kupila sam Ultimate Box kao poklon i bio je pun pogodak. 20 artikala, svaki bolji od prethodnog. Preporučujem svima!”</blockquote>
+            <figcaption class="mt-6 flex items-center gap-3"><span class="grid place-items-center w-10 h-10 rounded-full bg-gold/20 text-gold-bright font-semibold">JP</span><span><span class="block text-white font-medium">Jelena P.</span><span class="block text-xs text-stone-500">Novi Sad</span></span></figcaption>
+          </figure>
+          <figure class="r3d card rounded-2xl p-8">
+            <div class="flex gap-1 text-gold-bright" aria-label="Ocena 5 od 5">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 15.9 6.8 18l1-5.8L3.6 8.1l5.8-.8z"/></svg><svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 15.9 6.8 18l1-5.8L3.6 8.1l5.8-.8z"/></svg><svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 15.9 6.8 18l1-5.8L3.6 8.1l5.8-.8z"/></svg><svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 15.9 6.8 18l1-5.8L3.6 8.1l5.8-.8z"/></svg><svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 15.9 6.8 18l1-5.8L3.6 8.1l5.8-.8z"/></svg>
+            </div>
+            <blockquote class="mt-5 text-stone-300 leading-relaxed">„Već treća kutija i nijednom nisam bio razočaran. Najbolji način da sebi ulepšaš dan. Plaćanje pouzećem je veliki plus.”</blockquote>
+            <figcaption class="mt-6 flex items-center gap-3"><span class="grid place-items-center w-10 h-10 rounded-full bg-gold/20 text-gold-bright font-semibold">SN</span><span><span class="block text-white font-medium">Stefan N.</span><span class="block text-xs text-stone-500">Niš</span></span></figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 8. FAQ ============ -->
+    <section id="faq" class="relative py-24 sm:py-28 border-t border-gold/5">
+      <div class="max-w-3xl mx-auto px-5 sm:px-8">
+        <div class="text-center reveal">
+          <p class="text-gold-bright text-sm font-semibold tracking-[0.2em] uppercase">Pomoć</p>
+          <h2 class="mt-3 font-display font-bold text-3xl sm:text-4xl lg:text-5xl text-white">Često postavljana pitanja</h2>
+        </div>
+        <div class="mt-12 space-y-3">
+          <div class="card rounded-2xl overflow-hidden reveal">
+            <button class="faq-q w-full flex items-center justify-between gap-4 px-6 py-5 text-left cursor-pointer" aria-expanded="false">
+              <span class="font-medium text-white">Šta se nalazi u Mistery Box-u?</span>
+              <svg class="faq-ico w-5 h-5 text-gold-bright shrink-0 transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div class="faq-a"><p class="px-6 pb-5 text-stone-400 leading-relaxed">Sadržaj je naša strogo čuvana tajna! Svaka kutija sadrži pažljivo odabrane artikle iz kategorija kao što su lepota i zdravlje, igračke, dom i bašta, gedžeti i kuhinja. Broj artikala zavisi od kutije (5, 10 ili 20).</p></div>
+          </div>
+          <div class="card rounded-2xl overflow-hidden reveal">
+            <button class="faq-q w-full flex items-center justify-between gap-4 px-6 py-5 text-left cursor-pointer" aria-expanded="false">
+              <span class="font-medium text-white">Da li je vrednost artikala garantovana?</span>
+              <svg class="faq-ico w-5 h-5 text-gold-bright shrink-0 transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div class="faq-a"><p class="px-6 pb-5 text-stone-400 leading-relaxed">Da. Naše neoborivo pravilo je da ukupna vrednost artikala u svakoj kutiji uvek premašuje cenu koju si platio.</p></div>
+          </div>
+          <div class="card rounded-2xl overflow-hidden reveal">
+            <button class="faq-q w-full flex items-center justify-between gap-4 px-6 py-5 text-left cursor-pointer" aria-expanded="false">
+              <span class="font-medium text-white">Koliko traje dostava?</span>
+              <svg class="faq-ico w-5 h-5 text-gold-bright shrink-0 transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div class="faq-a"><p class="px-6 pb-5 text-stone-400 leading-relaxed">Porudžbine obrađujemo u roku od 24h, a dostava širom Srbije obično stiže za 2–4 radna dana.</p></div>
+          </div>
+          <div class="card rounded-2xl overflow-hidden reveal">
+            <button class="faq-q w-full flex items-center justify-between gap-4 px-6 py-5 text-left cursor-pointer" aria-expanded="false">
+              <span class="font-medium text-white">Kako mogu da platim?</span>
+              <svg class="faq-ico w-5 h-5 text-gold-bright shrink-0 transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div class="faq-a"><p class="px-6 pb-5 text-stone-400 leading-relaxed">Plaćanje je pouzećem — kutiju plaćaš kuriru prilikom preuzimanja, kada je već kod tebe.</p></div>
+          </div>
+          <div class="card rounded-2xl overflow-hidden reveal">
+            <button class="faq-q w-full flex items-center justify-between gap-4 px-6 py-5 text-left cursor-pointer" aria-expanded="false">
+              <span class="font-medium text-white">Da li dostavljate u celoj Srbiji?</span>
+              <svg class="faq-ico w-5 h-5 text-gold-bright shrink-0 transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div class="faq-a"><p class="px-6 pb-5 text-stone-400 leading-relaxed">Da, dostavljamo na sve adrese u Srbiji putem kurirske službe.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FINALNI CTA ============ -->
+    <section id="order" class="relative py-24 sm:py-32 border-t border-gold/5 overflow-hidden">
+      <div class="aurora opacity-70" data-parallax="0.05"></div>
+      <div class="relative z-10 max-w-3xl mx-auto px-5 sm:px-8 text-center reveal">
+        <span class="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-gold/10 px-4 py-1.5 text-xs sm:text-sm text-gold-bright">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2v4M12 18v4M2 12h4M18 12h4" stroke-linecap="round"/></svg> Ograničene količine
+        </span>
+        <h2 class="mt-6 font-display font-extrabold text-4xl sm:text-5xl lg:text-6xl text-white">Da li si spreman da<br class="hidden sm:block" /> <span class="shimmer">presečeš traku</span>?</h2>
+        <p class="mt-5 text-lg text-stone-300/90">Kupi tajnu, otvori vrednost. Naruči svoj Mistery Box danas — plaćaš tek kada stigne.</p>
+        <div class="mt-9 flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center">
+          <a href="#ponuda" class="btn-gold rounded-full px-8 py-4 text-base cursor-pointer">Izaberi svoj box</a>
+          <a href="#faq" class="btn-ghost rounded-full px-8 py-4 text-base cursor-pointer">Imam pitanje</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="border-t border-gold/10 bg-ink-2">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 py-14">
+      <div class="grid md:grid-cols-4 gap-10">
+        <div class="md:col-span-2">
+          <a href="#hero" class="flex items-center gap-3 cursor-pointer">
+            <svg class="w-10 h-10" aria-hidden="true"><use href="#logoFull"/></svg>
+            <span class="font-display font-bold tracking-wide text-white">MISTERY <span class="gold-text">SRBIJA</span></span>
+          </a>
+          <p class="mt-4 text-sm text-stone-400 max-w-sm leading-relaxed">Kupi tajnu, otvori vrednost. Mystery Box kutije sa garantovanom vrednošću većom od cene — dostava širom Srbije, plaćanje pouzećem.</p>
+          <div class="mt-5 flex gap-3">
+            <a href="#" aria-label="Instagram" class="grid place-items-center w-10 h-10 rounded-lg border border-gold/20 text-stone-300 hover:text-gold-bright hover:border-gold/50 transition-colors cursor-pointer"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a>
+            <a href="#" aria-label="Facebook" class="grid place-items-center w-10 h-10 rounded-lg border border-gold/20 text-stone-300 hover:text-gold-bright hover:border-gold/50 transition-colors cursor-pointer"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 9h3V6h-3c-2.2 0-4 1.8-4 4v2H7v3h3v7h3v-7h3l1-3h-4v-2c0-.6.4-1 1-1z"/></svg></a>
+            <a href="#" aria-label="TikTok" class="grid place-items-center w-10 h-10 rounded-lg border border-gold/20 text-stone-300 hover:text-gold-bright hover:border-gold/50 transition-colors cursor-pointer"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 3c.3 2.1 1.7 3.8 3.8 4.1v3c-1.4 0-2.7-.4-3.8-1.1v6.2c0 3.2-2.6 5.8-5.8 5.8S4.4 18.4 4.4 15.2 7 9.4 10.2 9.4c.3 0 .6 0 .9.1v3.1c-.3-.1-.6-.2-.9-.2-1.5 0-2.7 1.2-2.7 2.7s1.2 2.7 2.7 2.7 2.8-1.2 2.8-2.7V3h3z"/></svg></a>
+          </div>
+        </div>
+        <div>
+          <h4 class="font-display font-semibold text-white">Navigacija</h4>
+          <ul class="mt-4 space-y-2.5 text-sm text-stone-400">
+            <li><a href="#o-nama" class="hover:text-gold-bright transition-colors cursor-pointer">O nama</a></li>
+            <li><a href="#ponuda" class="hover:text-gold-bright transition-colors cursor-pointer">Ponuda</a></li>
+            <li><a href="#garancija" class="hover:text-gold-bright transition-colors cursor-pointer">Garancija vrednosti</a></li>
+            <li><a href="#sadrzaj" class="hover:text-gold-bright transition-colors cursor-pointer">Sadržaj kutije</a></li>
+            <li><a href="#faq" class="hover:text-gold-bright transition-colors cursor-pointer">Pitanja</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-display font-semibold text-white">Kontakt</h4>
+          <ul class="mt-4 space-y-2.5 text-sm text-stone-400">
+            <li class="flex items-center gap-2"><svg class="w-4 h-4 text-gold-bright" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 6 10-6" stroke-linecap="round"/></svg> info@misterysrbija.rs</li>
+            <li class="flex items-center gap-2"><svg class="w-4 h-4 text-gold-bright" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3-8.6A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg> +381 60 000 0000</li>
+            <li class="flex items-center gap-2"><svg class="w-4 h-4 text-gold-bright" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg> Srbija</li>
+          </ul>
+        </div>
+      </div>
+      <div class="mt-12 pt-6 hairline flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-stone-500">
+        <p>© <span id="year">2026</span> Mistery Srbija. Kupite tajnu, otvorite vrednost.</p>
+        <p class="flex gap-5"><a href="#" class="hover:text-gold-bright transition-colors cursor-pointer">Uslovi korišćenja</a><a href="#" class="hover:text-gold-bright transition-colors cursor-pointer">Politika privatnosti</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      /* Nav background on scroll */
+      var nav = document.getElementById('nav');
+      function navScroll() {
+        if (window.scrollY > 20) nav.classList.add('glass', 'border-b', 'border-gold/10');
+        else nav.classList.remove('glass', 'border-b', 'border-gold/10');
+      }
+      navScroll();
+
+      /* Mobile menu */
+      var menuBtn = document.getElementById('menuBtn');
+      var mobileMenu = document.getElementById('mobileMenu');
+      menuBtn.addEventListener('click', function () {
+        var open = mobileMenu.classList.toggle('hidden') === false;
+        menuBtn.setAttribute('aria-expanded', String(open));
+      });
+      mobileMenu.querySelectorAll('a').forEach(function (a) {
+        a.addEventListener('click', function () { mobileMenu.classList.add('hidden'); menuBtn.setAttribute('aria-expanded', 'false'); });
+      });
+
+      /* Year */
+      document.getElementById('year').textContent = new Date().getFullYear();
+
+      /* Particles */
+      var pc = document.getElementById('particles');
+      if (pc && !reduce) {
+        var glyphs = ['?', '✦', '✧', '?', '◆', '?'];
+        var count = window.innerWidth < 640 ? 12 : 22;
+        for (var i = 0; i < count; i++) {
+          var s = document.createElement('span');
+          s.className = 'particle';
+          s.textContent = glyphs[Math.floor(Math.random() * glyphs.length)];
+          s.style.left = (Math.random() * 100) + '%';
+          s.style.fontSize = (10 + Math.random() * 26) + 'px';
+          s.style.animationDuration = (9 + Math.random() * 12) + 's';
+          s.style.animationDelay = (Math.random() * 12) + 's';
+          pc.appendChild(s);
+        }
+      }
+
+      /* Reveal */
+      var reveals = document.querySelectorAll('.reveal');
+      if (reduce || !('IntersectionObserver' in window)) {
+        reveals.forEach(function (el) { el.classList.add('in'); });
+      } else {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+        }, { threshold: 0.12 });
+        reveals.forEach(function (el) { io.observe(el); });
+      }
+
+      /* Counters */
+      function animateCount(el) {
+        var target = parseFloat(el.getAttribute('data-count'));
+        var dec = parseInt(el.getAttribute('data-decimals') || '0', 10);
+        var suffix = el.getAttribute('data-suffix') || '';
+        var dur = 1500, start = null;
+        function fmt(n) {
+          var v = dec ? n.toFixed(dec) : Math.round(n).toString();
+          if (!dec) v = v.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+          return v + suffix;
+        }
+        function step(ts) {
+          if (!start) start = ts;
+          var p = Math.min((ts - start) / dur, 1);
+          el.textContent = fmt(target * (1 - Math.pow(1 - p, 3)));
+          if (p < 1) requestAnimationFrame(step); else el.textContent = fmt(target);
+        }
+        requestAnimationFrame(step);
+      }
+      var counters = document.querySelectorAll('[data-count]');
+      if (reduce || !('IntersectionObserver' in window)) {
+        counters.forEach(function (el) {
+          var dec = parseInt(el.getAttribute('data-decimals') || '0', 10);
+          var t = parseFloat(el.getAttribute('data-count'));
+          var suffix = el.getAttribute('data-suffix') || '';
+          el.textContent = (dec ? t.toFixed(dec) : Math.round(t).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.')) + suffix;
+        });
+      } else {
+        var co = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) { if (e.isIntersecting) { animateCount(e.target); co.unobserve(e.target); } });
+        }, { threshold: 0.5 });
+        counters.forEach(function (el) { co.observe(el); });
+      }
+
+      /* FAQ */
+      document.querySelectorAll('.faq-q').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var panel = btn.nextElementSibling;
+          var ico = btn.querySelector('.faq-ico');
+          var open = panel.style.maxHeight && panel.style.maxHeight !== '0px';
+          document.querySelectorAll('.faq-a').forEach(function (p) {
+            p.style.maxHeight = '0px';
+            var b = p.previousElementSibling; b.setAttribute('aria-expanded', 'false');
+            var pi = b.querySelector('.faq-ico'); if (pi) pi.style.transform = 'rotate(0deg)';
+          });
+          if (!open) { panel.style.maxHeight = panel.scrollHeight + 'px'; btn.setAttribute('aria-expanded', 'true'); if (ico) ico.style.transform = 'rotate(180deg)'; }
+        });
+      });
+
+      /* ===== 3D SCROLL (parallax + tilt) ===== */
+      var parallaxEls = Array.prototype.slice.call(document.querySelectorAll('[data-parallax]'));
+      var tiltEls = Array.prototype.slice.call(document.querySelectorAll('.r3d'));
+      var ticking = false;
+      function onScrollFrame() {
+        var vh = window.innerHeight;
+        navScroll();
+        if (!reduce) {
+          parallaxEls.forEach(function (el) {
+            var speed = parseFloat(el.getAttribute('data-parallax')) || 0;
+            var r = el.getBoundingClientRect();
+            var off = (r.top + r.height / 2) - vh / 2;
+            el.style.transform = 'translate3d(0,' + (off * speed).toFixed(1) + 'px,0)';
+          });
+          tiltEls.forEach(function (el) {
+            var r = el.getBoundingClientRect();
+            if (r.bottom < -100 || r.top > vh + 100) return;
+            var p = ((r.top + r.height / 2) - vh / 2) / (vh / 2);
+            p = Math.max(-1, Math.min(1, p));
+            var rotX = (-p * 7).toFixed(2);
+            var ty = (p * 10).toFixed(1);
+            el.style.transform = 'rotateX(' + rotX + 'deg) translateY(' + ty + 'px)';
+            el.style.opacity = (1 - Math.abs(p) * 0.25).toFixed(3);
+          });
+        }
+        ticking = false;
+      }
+      function requestTick() { if (!ticking) { requestAnimationFrame(onScrollFrame); ticking = true; } }
+      window.addEventListener('scroll', requestTick, { passive: true });
+      window.addEventListener('resize', requestTick, { passive: true });
+      onScrollFrame();
+    })();
+  </script>
+</body>
+</html>
